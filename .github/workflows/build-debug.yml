@@ -25,10 +25,21 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Build APK
-        run: chmod +x gradlew && ./gradlew collectApks --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Find APK
+        run: |
+          mkdir -p apk-output
+          find . -type f -name "*.apk" \
+            -not -path "./apk-output/*" \
+            -exec cp {} apk-output/ \;
+          ls -lah apk-output
+          test -n "$(find apk-output -name '*.apk' -print -quit)"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Wear-Alarm-Sync-APK
-          path: build/apk/debug/wear-alarm-sync-universal-debug.apk
+          path: apk-output/*.apk
